@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>영수증 한 장</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Nanum+Gothic+Coding:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#e4e4e1;--ink:#111;--muted:#5a5a5a;--card:#f1f1ee;--line:#b4b4b0;--btn:#111;--btnink:#f1f1ee;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141414;--ink:#e8e8e5;--muted:#8d8d8d;--card:#1f1f1f;--line:#3a3a3a;--btn:#e8e8e5;--btnink:#111;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141414;--ink:#e8e8e5;--muted:#8d8d8d;--card:#1f1f1f;--line:#3a3a3a;--btn:#e8e8e5;--btnink:#111;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 "IBM Plex Mono","Nanum Gothic Coding",ui-monospace,monospace}
+.wrap{max-width:480px;margin:0 auto;padding:18px 16px 56px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tag{font-size:11px;letter-spacing:.18em;color:var(--muted);margin:0}
+.tb{font:inherit;font-size:11px;color:var(--ink);background:var(--card);border:1px solid var(--ink);padding:3px 9px;cursor:pointer}
+.snd{font-size:11px;color:var(--muted);display:flex;gap:5px;align-items:center}
+h1{font-size:20px;line-height:1.3;margin:8px 0 12px}
+h2{font-size:11px;margin:28px 0 8px;letter-spacing:.2em;color:var(--muted);font-weight:500;border-bottom:1px solid var(--line);padding-bottom:4px}
+.sc{border:1px solid var(--ink);background:var(--card);padding:12px 14px;margin:0 0 12px}
+.sc p{margin:2px 0 4px;font-size:13px}.sc small{color:var(--muted);font-size:11px}
+.tabs{display:flex;gap:6px;margin:0 0 12px}
+.tabs button{font:inherit;font-size:11px;padding:4px 10px;border:1px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+.tabs button[aria-current="true"]{background:var(--ink);color:var(--bg);font-weight:700}
+.tabs button:disabled{opacity:.35;cursor:default}
+.chat{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.chat small{font-size:10px;color:var(--muted);text-align:center;letter-spacing:.1em}
+.m{max-width:88%;border:1px solid var(--line);background:var(--card);border-radius:2px 12px 12px 12px;padding:7px 11px;font-size:13px}
+.m b{display:block;font-size:10px;color:var(--muted);font-weight:500}
+.guide{font-size:11px;color:var(--muted);margin:0 0 10px}
+.map{width:100%;border:1px solid var(--ink);background:var(--card);color:var(--ink);margin-bottom:14px}
+.paper{position:relative;background:#f1f1ee;color:#111;border:1px solid #111;padding:20px 16px 14px;margin:14px 0;font-size:12.5px}
+.paper:before,.paper:after{position:absolute;font-size:12px;line-height:1;color:#111}
+.paper:before{content:"+";top:-7px;left:-4px}.paper:after{content:"+";bottom:-7px;right:-4px}
+#docs.print .paper{animation:feed 1.3s steps(13) both}
+@keyframes feed{from{clip-path:inset(-10px -10px 100% -10px)}to{clip-path:inset(-10px)}}
+@media (prefers-reduced-motion:reduce){#docs.print .paper{animation:none}}
+.ty{font-size:10px;letter-spacing:.22em;color:#555}
+.rt{font-size:17px;font-weight:700;margin:2px 0 0;line-height:1.3}
+.rs{font-size:11px;color:#444;margin:0 0 4px}
+.rule{margin:6px 0;color:#111;overflow:hidden;white-space:nowrap;font-size:11px}
+.row{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:5px 4px;margin:1px -4px;cursor:pointer;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
+.row span:last-child{text-align:right}
+.row.on{background:#111;color:#f1f1ee}
+.btn{display:block;width:100%;margin-top:12px;padding:13px;border:1px solid var(--btn);border-radius:0;background:var(--btn);color:var(--btnink);font:inherit;font-weight:700;letter-spacing:.06em;cursor:pointer}
+.btn:disabled{opacity:.35;cursor:default}
+.btn:focus-visible,.opt:focus-visible,.row:focus-visible,.chip:focus-visible,.tb:focus-visible,.tabs button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.q{margin:0 0 24px}
+.q p{margin:0 0 8px;font-weight:700;font-size:13px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{flex:1 1 auto;min-width:28%;padding:9px 10px;border:1px solid var(--ink);border-radius:0;background:var(--card);color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
+.opt[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:700}
+.evl{font-size:11px;color:var(--muted);margin:10px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:3px 9px;border:1px solid var(--line);border-radius:0;font:inherit;font-size:11px;background:var(--card);color:var(--ink);cursor:pointer;text-align:left}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.fb{font-size:11px;margin:8px 0 0;font-weight:700}
+.end{border:1px solid var(--ink);background:var(--card);padding:16px;margin-top:18px}
+.empty{color:var(--muted);font-size:11px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top"><p class="tag" id="tag"></p><span style="display:flex;gap:10px;align-items:center"><label class="snd"><input type="checkbox" id="snd" checked> 소리</label><button class="tb" id="hb" hidden>이야기 목록</button></span></div>
+  <section id="home"></section>
+  <section id="game" hidden>
+    <h1 id="title"></h1>
+    <div class="tabs" id="tabs"></div>
+    <div class="chat" id="chat"></div>
+    <button class="btn" id="pr">문서 받기</button>
+    <section id="play" hidden>
+      <div id="mapbox"></div>
+      <p class="guide">문서에서 중요해 보이는 줄을 눌러 표시하세요. 2개 이상이면 추리를 시작할 수 있어요.</p>
+      <div id="docs"></div>
+      <button class="btn" id="go" disabled></button>
+    </section>
+    <section id="quiz" hidden>
+      <h2>CONCLUSION</h2>
+      <p class="guide">결론을 고르고, 그 결론의 근거가 되는 줄만 고르세요. 관계없는 줄이 섞이면 통과하지 못해요. 이전 단계에서 표시한 줄도 근거가 될 수 있어요.</p>
+      <div id="qs"></div>
+      <button class="btn" id="sub" disabled>결론 제출</button>
+    </section>
+    <section id="end" class="end" hidden>
+      <b id="etitle"></b>
+      <p id="story"></p>
+      <button class="btn" id="next"></button>
+    </section>
+  </section>
+</main>
+
+<script>
+var S=[
+{id:"a",name:"금요일 밤의 알리바이",yr:"2014",blurb:"대리운전으로 귀가해 그대로 잤다는 남편. 문서가 말하는 진실은?",
+intro:[["","2014.11.15 (토) 09:12"],["지수","안녕하세요. 어제(금요일) 남편 도현이 회식 끝나고 대리운전으로 집에 와서 그대로 잤다고 했어요."],["지수","저는 친정에 가 있어서 직접 본 건 아니에요. 오늘 남편 차 조수석 서랍에서 서류가 나왔어요. 개인 카드는 끝자리 4417, 차 번호는 12가 3456이에요."]],
+map:{n:[["집",40,118,1],["강남",110,134,1],["청솔IC",236,40,1],["달빛 펜션",266,64,3],["부산 호텔",270,150,3]],l:[[40,118,236,40,"집↔청솔IC 약 58km",70,70,1],[40,118,110,134,"14km",58,140,1],[236,40,270,150,"약 420km",252,100,3]]},
+st:[
+{t:"집에 도착한 뒤",chat:[["지수","먼저 대리운전 확인서와 하이패스 명세서예요. 서부TG는 우리 집 바로 옆이에요."]],
+docs:[["RECEIPT","대리운전 이용 확인서","한결대리",[["b1","출발","강남 소담 앞 21:05"],["b2","도착","마포 자택 21:29"],["b3","차량","12가 3456"]]],["STATEMENT","하이패스 통행료 명세서","차량 12가 3456",[["d1","차량","12가 3456"],["d2","진입","서부TG 21:41"],["d3","진출","청솔IC 22:34"]]]],
+Q:[{q:"대리운전으로 집에 도착한 뒤, 같은 차가 고속도로에 진입하기까지 얼마나 걸렸나요?",o:["약 12분","약 1시간","약 5분"],a:0,req:["b2","d2"],opt:[],h:"도착 시각과 진입 시각을 비교해 보세요."},
+{q:"집에서 청솔IC까지 58km(지도)를 이 시간에 달렸다면 평균 시속은 약 얼마일까요?",o:["약 40km","약 66km","약 120km"],a:1,req:["d2","d3"],opt:[],h:"진입과 진출 시각의 차이로 걸린 시간을 구해 보세요."},
+{q:"대리운전을 한 차와 고속도로를 달린 차는 같은 차인가요?",o:["같다","다르다","알 수 없다"],a:0,req:["b3","d1"],opt:[],h:"차량 번호를 비교해 보세요."}],
+end:"도현은 21:29에 집에 도착한 뒤 12분 만에 같은 차로 고속도로에 올랐고, 청솔IC까지 평균 시속 약 66km로 달렸어요."},
+{t:"청솔에서",chat:[["지수","다음은 주유소 영수증과 통화 내역이에요. 대학 동창 윤정이 번호 끝이 5521이고, 제 친구 하린이도 마음에 걸려요."]],
+docs:[["CARD SLIP","주유소 영수증","청솔 주유소",[["e1","일시","22:49"],["e2","카드","개인 ****-4417"],["e3","서명","박도현"]]],["STATEMENT","휴대폰 통화 내역","2014.11 · 박도현",[["c1","21:33 → 지수","1분 12초"],["c2","21:36 → ***-5521","0분 41초"],["c3","22:30 → ***-5521","0분 18초"]]]],
+Q:[{q:"‘집에서 그대로 잤다’는 도현의 말은 문서와 맞나요?",o:["맞는다","모순된다","판단할 수 없다"],a:1,req:["e1","e3"],opt:["e2","b2","d2","d3"],h:"시각과 서명이 있는 곳을 보세요."},
+{q:"도현이 두 번 전화한 번호(끝 5521)의 주인은 누구일까요?",o:["하린","윤정","알 수 없다"],a:1,req:["c2","c3"],opt:[],h:"의뢰인이 알려준 번호와 통화 내역을 맞춰 보세요."},
+{q:"마지막 통화는 청솔IC를 나오기 몇 분 전이었나요?",o:["4분 전","4분 후","같은 시각"],a:0,req:["c3","d3"],opt:[],h:"통화 시각과 진출 시각을 비교해 보세요. (이전 단계 문서)"}],
+end:"22:49 주유소에는 도현의 서명이 남았고, 그는 윤정에게 두 번 전화했어요. 마지막 통화는 청솔IC를 나오기 4분 전이었고요."},
+{t:"달빛 펜션",chat:[["지수","마지막이에요. 펜션 현금영수증이랑, 하린이가 보낸 부산 호텔 전표예요. 하린이는 그날 부산 출장이었대요."]],
+docs:[["CASH RECEIPT","현금영수증","달빛 펜션 · 청솔",[["f1","일시","23:20"],["f2","객실","2인 · 1박"],["f3","발급번호","010-****-5521"]]],["CARD SLIP","숙박 카드 전표","부산 호텔 해운 · 하린",[["k1","체크인","22:15"],["k2","소재지","부산 (청솔까지 약 420km)"],["k3","서명","정하린"]]]],
+Q:[{q:"하린은 23:20에 청솔의 펜션에 있을 수 있었나요? (평균 시속 60km로 계산)",o:["있을 수 있다","불가능하다","알 수 없다"],a:1,req:["k1","k2","f1"],opt:["k3"],h:"마지막으로 확인된 위치와 시각, 거리를 비교해 보세요."},
+{q:"펜션에 도현과 함께 묵은 사람은 누구일까요?",o:["하린","윤정","알 수 없다"],a:1,req:["f3","c2"],opt:["c3","f2"],h:"펜션 영수증의 번호와 통화 내역을 맞춰 보세요. (이전 단계 문서)"}],
+end:"하린은 22:15 부산에 있었으니 65분 안에 420km를 올 수 없어요. 펜션 현금영수증의 번호는 도현이 두 번 전화한 윤정의 번호예요. 거짓말을 한 건 도현이고, 함께 있던 사람은 윤정이에요."}]},
+{id:"b",name:"정산서의 빈칸",yr:"2013",blurb:"대전 출장 1박 70,000원. 영수증은 다른 이야기를 한다.",
+intro:[["","2013.10.21 (월) 10:03"],["은우","팀장 은우예요. 부하 직원 민수가 지난주 대전 출장비를 청구했어요."],["은우","10월 17일(목) 1박이라는데, 서울에서 대전까지 KTX로 1시간 20분쯤 걸려요."]],
+st:[
+{t:"정산서와 승차권",chat:[["은우","정산서와 KTX 승차권 영수증이에요."]],
+docs:[["STATEMENT","출장비 정산서","박민수 · 2013.10",[["p1","출장지","대전"],["p2","출장일","10.17 (목)"],["p3","숙박","1박 70,000원"],["p4","교통","KTX 왕복 56,800원"]]],["TICKET","KTX 승차권 영수증","검표 완료",[["t1","가는 편","서울 17:10 → 대전 18:30"],["t2","오는 편","대전 22:30 → 서울 23:50"],["t3","검표","양 구간 모두 완료"]]]],
+Q:[{q:"민수는 10월 17일 밤 11시경 어디에 있었을까요?",o:["대전 숙소","서울행 열차 안","서울 집"],a:1,req:["t2","t3"],opt:[],h:"오는 편 열차의 출발과 도착 시각 사이를 보세요."},
+{q:"정산서의 ‘숙박 1박’은 문서와 맞나요?",o:["맞는다","맞지 않는다","판단할 수 없다"],a:1,req:["p3","t2"],opt:["t3","p2"],h:"그날 대전을 떠난 열차 기록과 비교해 보세요."},
+{q:"민수가 대전에 머문 시간은 약 몇 시간이었을까요?",o:["약 4시간","약 8시간","약 1박"],a:0,req:["t1","t2"],opt:[],h:"도착 시각과 출발 시각의 차이를 구해 보세요."}],
+end:"민수는 18:30에 대전에 도착해 22:30 열차로 돌아갔어요. 대전에 약 4시간만 머물렀으니 1박 숙박비는 맞지 않아요."},
+{t:"법인카드 내역서",chat:[["은우","그런데 같은 날 법인카드 내역서에 이상한 줄이 있어요."]],
+docs:[["STATEMENT","법인카드 이용 내역서","민수 · 2013.10.17",[["m1","19:10 대전 한우 식당","28,000"],["m2","23:05 서울 강남 해장국","12,000"],["m3","23:05 결제 서명","김서진"]]]],
+Q:[{q:"23:05 서울 강남의 결제를 민수가 직접 했을까요?",o:["그렇다","불가능하다","알 수 없다"],a:1,req:["m2","t2","t3"],opt:[],h:"그 시각 민수가 있던 곳을 이전 단계 문서와 비교해 보세요."},
+{q:"그 결제를 한 사람은 누구일까요?",o:["민수","김서진","알 수 없다"],a:1,req:["m3"],opt:["m2"],h:"결제 서명을 보세요."}],
+end:"23:05에 민수는 서울행 열차 안에 있었어요. 서울 강남에서 그의 법인카드로 결제하고 서명한 사람은 김서진이에요. 카드는 다른 사람의 손에 있었어요."}]},
+{id:"c",name:"도서관 알리바이",yr:"2012",blurb:"시험 전날, 내 체크카드를 쓴 사람은 누구일까?",
+intro:[["","2012.12.18 (화) 21:40"],["지민","룸메이트 소라가 기말시험 전날 오후 내내 도서관에 있었다고 했어요."],["지민","그런데 오늘 제 체크카드가 편의점에서 쓰였어요. 제 남자친구 승호는 번호 끝이 3012예요."]],
+st:[{t:"출입 확인증과 영수증",chat:[["지민","도서관 출입 확인증이랑 편의점 영수증이에요."]],
+docs:[["TICKET","열람실 출입 확인증","중앙도서관 · 소라",[["l1","입실","14:00"],["l2","퇴실","17:30"],["l3","중간 외출 기록","없음"]]],["RECEIPT","편의점 영수증","후문 · 도서관에서 도보 12분",[["v1","일시","16:10"],["v2","카드","지민 체크카드 ****-0833"],["v3","적립번호","010-****-3012"]]]],
+Q:[{q:"소라가 16:10에 이 편의점에 직접 있었을 수 있나요?",o:["있을 수 있다","불가능하다","알 수 없다"],a:1,req:["l1","l2","l3","v1"],opt:[],h:"입실과 퇴실 사이에 외출 기록이 있는지 보세요."},
+{q:"편의점에서 포인트를 적립한 사람은 누구일까요?",o:["소라","승호","알 수 없다"],a:1,req:["v3"],opt:["v2"],h:"적립번호와 의뢰인이 알려준 번호를 맞춰 보세요."}],
+end:"소라는 14:00부터 17:30까지 외출 기록 없이 도서관에 있었어요. 편의점에서 16:10에 지민의 카드를 쓰고 포인트를 적립한 사람은 번호 끝이 3012인 승호예요."}]}
+];
+var $=function(i){return document.getElementById(i)},si=0,sti=0,found={},info={},sel=[],evs=[],done={},AC=null,K;
+try{done=JSON.parse(localStorage.getItem("rcv6")||"{}")}catch(e){}
+function save(){try{localStorage.setItem("rcv6",JSON.stringify(done))}catch(e){}}
+function buzz(){if(!$("snd").checked)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var n=Math.floor(AC.sampleRate*1.3),b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;var s=AC.createBufferSource();s.buffer=b;var f=AC.createBiquadFilter();f.type="bandpass";f.frequency.value=2600;f.Q.value=.8;var g=AC.createGain(),t0=AC.currentTime;g.gain.value=0;for(var t=0;t<1.3;t+=.05){g.gain.setValueAtTime(.25,t0+t);g.gain.setValueAtTime(.03,t0+t+.025)}g.gain.setValueAtTime(0,t0+1.3);s.connect(f);f.connect(g);g.connect(AC.destination);s.start()}catch(e){}}
+function home(){
+  $("game").hidden=true;$("home").hidden=false;$("hb").hidden=true;$("tag").textContent="영수증 한 장 · CASES";
+  var h="";S.forEach(function(s,i){var n=(done[s.id]||[]).filter(Boolean).length;h+='<div class="sc"><b>'+s.yr+" · "+s.name+"</b><p>"+s.blurb+"</p><small>"+n+"/"+s.st.length+' 단계 완료</small><button class="btn" data-i="'+i+'">'+(n?"이어하기":"시작")+"</button></div>"});
+  $("home").innerHTML=h;
+  $("home").querySelectorAll("button").forEach(function(b){b.onclick=function(){var i=+b.dataset.i,d=done[S[i].id]||[],k=0;while(d[k]&&k<S[i].st.length-1)k++;enter(i,k)}})}
+function enter(i,k){
+  si=i;found={};info={};K=S[i];
+  K.st.forEach(function(s){s.docs.forEach(function(d){d[3].forEach(function(r){info[r[0]]=[d[1],r[1],r[2]]})})});
+  $("home").hidden=true;$("game").hidden=false;$("hb").hidden=false;$("title").textContent=K.name;stage(k)}
+function map(){
+  var m=K.map;$("mapbox").innerHTML="";if(!m)return;var s=sti+1,h="";
+  m.l.forEach(function(l){if(l[7]<=s)h+='<line x1="'+l[0]+'" y1="'+l[1]+'" x2="'+l[2]+'" y2="'+l[3]+'" stroke="currentColor" stroke-dasharray="3 3"/><text x="'+l[5]+'" y="'+l[6]+'" font-size="8" fill="currentColor">'+l[4]+"</text>"});
+  m.n.forEach(function(n){if(n[3]<=s)h+='<circle cx="'+n[1]+'" cy="'+n[2]+'" r="4.5" fill="currentColor"/><text x="'+(n[1]+8)+'" y="'+(n[2]+3)+'" font-size="9.5" font-weight="700" fill="currentColor">'+n[0]+"</text>"});
+  $("mapbox").innerHTML='<svg class="map" viewBox="0 0 300 170" role="img" aria-label="지도">'+h+'<text x="8" y="164" font-size="7.5" fill="currentColor" opacity=".7">※ 가상의 지도</text></svg>'}
+function stage(k){
+  sti=k;var st=K.st[k],d=done[K.id]||[];sel=[];evs=[];
+  $("tag").textContent=K.yr+" · STAGE "+(k+1)+" / "+K.st.length;
+  $("tabs").innerHTML="";
+  if(K.st.length>1)K.st.forEach(function(s,i){var b=document.createElement("button");b.textContent=(i+1)+". "+s.t;b.disabled=i>0&&!d[i-1];if(i==k)b.setAttribute("aria-current","true");b.onclick=function(){stage(i)};$("tabs").appendChild(b)});
+  var ch=K.intro.slice();for(var i=0;i<=k;i++)ch=ch.concat(K.st[i].chat);
+  $("chat").innerHTML=ch.map(function(c){return c[0]?'<div class="m"><b>'+c[0]+"</b>"+c[1]+"</div>":"<small>"+c[1]+"</small>"}).join("");
+  $("pr").hidden=false;$("play").hidden=true;$("quiz").hidden=true;$("end").hidden=true;$("docs").classList.remove("print");
+  map();$("docs").innerHTML="";
+  st.docs.forEach(function(dc){
+    var p=document.createElement("div");p.className="paper";
+    p.innerHTML='<div class="ty">'+dc[0]+'</div><p class="rt">'+dc[1]+'</p><p class="rs">'+dc[2]+'</p><div class="rule">┌─────────────────────────────────────┐</div>';
+    dc[3].forEach(function(r){
+      var e=document.createElement("div");e.className="row"+(found[r[0]]?" on":"");e.tabIndex=0;e.setAttribute("role","button");
+      e.innerHTML="<span>"+r[1]+"</span><span>"+r[2]+"</span>";
+      var t=function(){if(found[r[0]]){delete found[r[0]]}else{found[r[0]]=1}e.classList.toggle("on",!!found[r[0]]);chips()};
+      e.onclick=t;e.onkeydown=function(v){if(v.key=="Enter"||v.key==" "){v.preventDefault();t()}};p.appendChild(e)});
+    p.insertAdjacentHTML("beforeend",'<div class="rule">└─────────────────────────────────────┘</div>');$("docs").appendChild(p)});
+  $("qs").innerHTML="";$("sub").hidden=false;$("sub").disabled=true;$("go").hidden=false;
+  st.Q.forEach(function(q,i){
+    evs[i]={};var w=document.createElement("div");w.className="q";
+    w.innerHTML="<p>"+(i+1)+". "+q.q+'</p><div class="opts"></div><div class="evl">근거로 삼을 줄 (표시한 줄)</div><div class="chips" id="ch'+i+'"></div><div class="fb" id="f'+i+'"></div>';
+    var box=w.querySelector(".opts");
+    q.o.forEach(function(t,j){var b=document.createElement("button");b.className="opt";b.textContent=t;b.setAttribute("aria-pressed","false");
+      b.onclick=function(){sel[i]=j;box.querySelectorAll(".opt").forEach(function(x,m){x.setAttribute("aria-pressed",m==j?"true":"false")});$("sub").disabled=st.Q.some(function(_,z){return sel[z]===undefined})};box.appendChild(b)});
+    $("qs").appendChild(w)});
+  chips();window.scrollTo({top:0})}
+function chips(){
+  var st=K.st[sti],ks=Object.keys(found),n=0;
+  st.docs.forEach(function(dc){dc[3].forEach(function(r){if(found[r[0]])n++})});
+  var g=$("go");g.disabled=n<2;g.textContent=n<2?"추리 시작 (표시 "+n+"/2)":"추리 시작";
+  st.Q.forEach(function(q,i){
+    Object.keys(evs[i]).forEach(function(k){if(!found[k])delete evs[i][k]});
+    var c=$("ch"+i);c.innerHTML="";
+    ks.forEach(function(k){var b=document.createElement("button");b.className="chip";b.textContent="["+info[k][0]+"] "+info[k][1]+" "+info[k][2];
+      b.setAttribute("aria-pressed",evs[i][k]?"true":"false");
+      b.onclick=function(){if(evs[i][k]){delete evs[i][k]}else{evs[i][k]=1}b.setAttribute("aria-pressed",evs[i][k]?"true":"false")};c.appendChild(b)});
+    if(!ks.length)c.innerHTML='<span class="empty">표시한 줄이 여기에 나타나요.</span>'})}
+$("pr").onclick=function(){this.hidden=true;$("play").hidden=false;var d=$("docs");d.classList.remove("print");void d.offsetWidth;d.classList.add("print");buzz();d.scrollIntoView({behavior:"smooth",block:"start"})};
+$("go").onclick=function(){this.hidden=true;$("quiz").hidden=false;$("quiz").scrollIntoView({behavior:"smooth",block:"start"})};
+$("sub").onclick=function(){
+  var st=K.st[sti],ok=0;
+  st.Q.forEach(function(q,i){
+    var f=$("f"+i),e=Object.keys(evs[i]),miss=q.req.filter(function(x){return e.indexOf(x)<0}),bad=e.filter(function(x){return q.req.concat(q.opt).indexOf(x)<0}),m;
+    if(sel[i]!==q.a){m="결론이 아직 달라요. "+q.h}
+    else if(bad.length){m="결론은 맞아요. 하지만 근거에 이 결론과 관계없는 줄이 섞여 있어요."}
+    else if(miss.length){m=miss.some(function(x){return !found[x]})?"결론은 맞아요. 아직 표시하지 않은 줄에 근거가 있어요. 문서를 다시 살펴보세요.":"결론은 맞아요. 근거가 더 필요해요."}
+    else{ok++;f.textContent="정답.";return}
+    f.textContent=m});
+  if(ok==st.Q.length){
+    done[K.id]=done[K.id]||[];done[K.id][sti]=true;save();
+    $("etitle").textContent="STAGE "+(sti+1)+" 해결";$("story").textContent=st.end;
+    var last=sti+1>=K.st.length;$("next").textContent=last?"이야기 목록으로":"다음 단계";
+    $("next").onclick=function(){if(last){home()}else{stage(sti+1)}};
+    this.hidden=true;$("end").hidden=false;$("end").scrollIntoView({behavior:"smooth",block:"start"})}};
+$("hb").onclick=home;
+home();
+</script>
+</body>
+</html>
