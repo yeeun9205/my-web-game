@@ -66,6 +66,9 @@ h2{font-size:.78em;margin:30px 0 10px;letter-spacing:.16em;color:var(--muted);fo
 .end{border:1px solid var(--ink);background:var(--card);padding:16px;margin-top:20px}
 .empty{color:var(--muted);font-size:.85em}
 .bar{display:block;height:8px;background:var(--ink);margin:3px 0 8px}
+.map{width:100%;border:1px solid var(--ink);background:var(--card);color:var(--ink);margin:0 0 6px}
+.pin{cursor:pointer}.pin:focus-visible{outline:3px solid var(--ink)}
+#story{white-space:pre-line}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -90,8 +93,8 @@ h2{font-size:.78em;margin:30px 0 10px;letter-spacing:.16em;color:var(--muted);fo
     <div class="chat" id="chat"></div>
     <button class="btn" id="pr">문서 받기</button>
     <section id="play" hidden>
-      <p class="guide">중요해 보이는 줄을 눌러 표시하세요. 2개 이상 표시하면 추리를 시작할 수 있어요. 작은 글씨에 숨은 단서가 있을 수 있어요.</p>
-      <div id="docs"></div>
+      <p class="guide">중요해 보이는 줄을 눌러 표시하세요. 2개 이상 표시하면 추리를 시작할 수 있어요. 작은 글씨에 숨은 단서가 있을 수 있어요. 지도가 있는 사건은 핀도 눌러 단서로 표시할 수 있어요.</p>
+      <div id="mapbox"></div><div id="docs"></div>
       <button class="btn" id="go" disabled></button>
     </section>
     <section id="quiz" hidden>
@@ -111,33 +114,49 @@ h2{font-size:.78em;margin:30px 0 10px;letter-spacing:.16em;color:var(--muted);fo
 <script>
 var AV={};
 var S=[
-{id:"c1",fl:"매운맛",name:"외투 주머니의 영화 티켓",blurb:"독감에 걸려 앓아누웠다는 남자친구, 지방 본가에 갔다는 절친.",
+{id:"c1",name:"외투 주머니의 영화 티켓",blurb:"독감에 걸려 앓아누웠다는 남자친구, 지방 본가에 갔다는 절친.",
+map:{n:[["n1","민혁의 집",24,128,"민혁이 사는 곳 · 영화관이 바로 앞 상가에 있다"],["n2","영화관",110,88,"민혁의 집에서 도보 5분 · 상가 2층"],["n3","유나의 집",190,140,"영화관에서 지하철 40분"],["n4","하린 본가",190,36,"지방 · 서울에서 고속버스로 3시간"]],l:[[24,128,110,88,"도보 5분",34,100],[110,88,190,140,"지하철 40분",120,128],[110,88,190,36,"버스 3시간",116,56]]},
+dr:"믿는 사람의 거짓말일수록 종이에 더 선명하게 남는다.",
 intro:[["","2013.04.22 (월) 20:10"],["유나","남자친구 민혁이 지난 주말 독감에 걸려서 집에서 앓아누웠다고 했어요."],["유나","제 절친 하린이는 그날 지방 본가에 내려가 가족들이랑 있었대요."],["유나","그런데 민혁 외투 주머니에서 구겨진 영화 티켓이 나왔어요. 하린이 번호 끝은 4827이에요."]],
 docs:[["TICKET","영화 티켓","메가시네 · 민혁 동네 상가 2층",[["a1","상영","일요일 14:40"],["a2","좌석","커플석 K1·K2 (일반 2매)"],["a3","결제","현금"],["a4","입장 확인","14:32 도장",1],["a5","멤버십 적립","010-****-4827",1],["a6","약도","민혁 집 앞 상가 2층",1]]]],
-Q:[{q:"‘독감으로 집에서 앓아누웠다’는 민혁의 말은?",o:["사실일 가능성이 높다","거짓일 가능성이 높다","알 수 없다"],a:1,req:["a1","a4"],opt:["a2","a6"],h:"티켓에 입장 기록이 있는지 살펴보세요."},
+Q:[{q:"‘독감으로 집에서 앓아누웠다’는 민혁의 말은?",o:["사실일 가능성이 높다","거짓일 가능성이 높다","알 수 없다"],a:1,req:["a1","a4"],opt:["a2","a6","n2"],h:"티켓에 입장 기록이 있는지 살펴보세요."},
 {q:"민혁과 함께 영화를 본 사람은 누구일까요?",o:["하린","낯선 사람","혼자 봤다"],a:0,req:["a5","a2"],opt:["a1"],h:"좌석과 적립 번호를 의뢰인의 말과 맞춰 보세요."},
-{q:"하린의 ‘지방 본가에 있었다’는 말은?",o:["사실일 가능성이 높다","거짓일 가능성이 높다","알 수 없다"],a:1,req:["a5","a1"],opt:["a4"],h:"하린의 번호가 어디에 남아 있나요?"}],
+{q:"하린의 ‘지방 본가에 있었다’는 말은?",o:["사실일 가능성이 높다","거짓일 가능성이 높다","알 수 없다"],a:1,req:["a5","a1","n4"],opt:["a4"],h:"하린의 번호가 어디에 남아 있나요? 지도에서 본가의 위치도 확인해 보세요."}],
 end:"민혁은 일요일 14:32에 영화관에 입장했어요. 독감 이야기는 거짓이었고, 커플석 2매 티켓의 적립 번호는 하린의 번호였어요. 유나가 믿던 두 사람이 같은 날 같은 거짓말을 맞춰 두었던 거예요."},
-{id:"c2",fl:"웃긴맛",name:"새벽의 유령",blurb:"밤 8시 이후엔 물도 안 마신다던 룸메이트와 부엌의 정체불명 소리.",
+{id:"c2",name:"새벽의 유령",blurb:"밤 8시 이후엔 물도 안 마신다던 룸메이트와 부엌의 정체불명 소리.",
+dr:"유령은 대체로 야식을 먹는다. 이 사무소의 첫 번째 교훈.",
 intro:[["","2012.09.03 (월) 07:50"],["은지","룸메이트 소영이는 밤 8시 이후엔 물도 안 마시는 다이어터예요."],["은지","그런데 요즘 새벽마다 부엌에서 비닐 소리랑 쩝쩝거리는 소리가 나요. 소영이는 귀신 들린 집 같대요. 스트레스 때문에 물만 먹어도 살이 찐다면서요."],["은지","현관 쓰레기통에서 오늘 날짜 영수증이 나왔어요. 소영이 번호 끝은 9024예요."]],
 docs:[["RECEIPT","치킨집 영수증","동네 치킨 · 전화 주문",[["b1","주문 시각","새벽 02:18"],["b2","메뉴","양념치킨 + 치즈볼 추가"],["b3","배달지","3층 301호 (은지·소영의 집)"],["b4","요청사항","벨 누르지 말고 현관문 앞에 조용히 두고 가주세요"],["b5","주문 전화","010-****-9024",1],["b6","결제","현금 (배달원에게)",1]]]],
 Q:[{q:"새벽 부엌 소리의 정체는?",o:["귀신","소영의 야식","은지의 야식"],a:1,req:["b1","b5"],opt:["b2","b3","b4"],h:"주문한 사람을 알려 주는 줄이 있어요."},
 {q:"‘벨 누르지 말고 조용히’라고 적은 이유로 가장 그럴듯한 것은?",o:["귀신이 놀랄까 봐","은지에게 들키지 않으려고","배달원이 싫어서"],a:1,req:["b4","b3"],opt:["b1"],h:"배달지가 어디인지, 벨이 울리면 누가 깨는지 생각해 보세요."},
 {q:"‘물만 먹어도 살이 찐다’는 소영의 말은?",o:["사실이다","설득력이 약하다","알 수 없다"],a:1,req:["b2","b1"],opt:["b6"],h:"메뉴와 주문 시각을 보세요."}],
 end:"새벽 02:18에 양념치킨과 치즈볼을 주문한 사람은 번호 끝 9024, 소영이에요. 벨을 누르지 말라고 한 건 룸메이트에게 들키지 않으려던 거고요. 부엌의 유령은 다이어트 중인 소영이었어요."},
-{id:"c3",fl:"매운맛",name:"울먹이기 두 시간 전",blurb:"월세도 못 내고 매일 라면만 먹는다는 동업자 선배.",
+{id:"c3",name:"울먹이기 두 시간 전",blurb:"월세도 못 내고 매일 라면만 먹는다는 동업자 선배.",
+map:{n:[["n1","사무실",24,112,"도현이 오후 4시에 울먹이며 사정한 곳"],["n2","백화점",170,48,"8층 일식당 · 사무실에서 택시로 10분"],["n3","도현의 오피스텔",24,150,"도현이 월세로 사는 곳"]],l:[[24,112,170,48,"택시 10분",70,66],[24,112,24,150,"가까움",30,134]]},
+dr:"돈 이야기를 하는 사람의 영수증은 한 번 더 본다.",
 intro:[["","2013.11.08 (금) 17:20"],["재훈","공동 창업자인 도현 선배가 오늘 오후 4시에 울먹이면서 사정했어요."],["재훈","‘회사 자금이 바닥나서 월세도 못 낸다, 매일 라면만 먹는다’면서 급전을 빌려달라고요."],["재훈","그런데 사무실 우편함에서 선배가 흘린 영수증이 나왔어요."]],
 docs:[["RECEIPT","백화점 일식당 영수증","○○백화점 8층 · 점심",[["c1","결제 시각","오늘 14:02"],["c2","메뉴","런치 스페셜 2인"],["c3","결제 수단","법인카드 ****-9031"],["c4","발렛파킹","무료 처리 도장",1],["c5","발렛 접수 차종","수입 SUV",1]]]],
-Q:[{q:"‘매일 라면만 먹는다’는 선배의 말은?",o:["사실일 가능성이 높다","의심스럽다","알 수 없다"],a:1,req:["c1","c2"],opt:["c4","c5"],h:"그날 점심이 어디서 어떻게 계산됐나요?"},
+Q:[{q:"‘매일 라면만 먹는다’는 선배의 말은?",o:["사실일 가능성이 높다","의심스럽다","알 수 없다"],a:1,req:["c1","c2"],opt:["c4","c5","n2"],h:"그날 점심이 어디서 어떻게 계산됐나요?"},
 {q:"이 식사 비용은 누구의 돈이었을까요?",o:["선배 개인 돈","회사 돈","의뢰인 돈"],a:1,req:["c3"],opt:[],h:"결제 수단을 보세요."},
 {q:"이 점심에 대해 말할 수 있는 것은?",o:["혼자 먹었다","누군가와 함께 먹었다","포장해 갔다"],a:1,req:["c2"],opt:["c4"],h:"메뉴의 인원을 보세요."}],
 end:"도현은 울먹이기 두 시간 전, 백화점 8층 일식당에서 회사 법인카드로 런치 스페셜 2인분을 먹었어요. 발렛파킹까지 맡기고요. 적자라며 빌려 달라던 돈은 어디로 갔을까요?"},
-{id:"c4",fl:"감동맛",name:"10분 만에 돌아가신 아버지",blurb:"거래처 볼일이라며 반찬통만 주고 가신 아버지.",
+{id:"c4",name:"10분 만에 돌아가신 아버지",blurb:"거래처 볼일이라며 반찬통만 주고 가신 아버지.",
+map:{n:[["n1","남해 터미널",24,138,"출발지 · 아버지가 점심을 사 먹은 터미널"],["n2","서울 터미널",150,30,"서울 도착지"],["n3","서진의 자취방",170,100,"서울 터미널에서 지하철 20분"]],l:[[24,138,150,30,"버스 약 4시간",30,76],[150,30,170,100,"지하철 20분",178,66]]},
+dr:"모든 사건이 거짓말을 밝히는 일은 아니다. 어떤 영수증은 마음만 남긴다.",
 intro:[["","2011.10.15 (토) 16:40"],["서진","자취하는 대학생이에요. 오늘 아버지가 ‘서울에 거래처 볼일이 있어서 잠깐 들렀다’며 반찬통만 주고 10분 만에 터미널로 돌아가셨어요."],["서진","현관 앞에 승차권이랑 영수증이 떨어져 있었어요."]],
 docs:[["TICKET","고속버스 승차권","남해 → 서울 · 예매 변경",[["d1","처음 차표","오전 07:30 (취소, 수수료 1,500원)"],["d2","변경 발권","13:00 출발"],["d3","오는 편","당일 18:20 출발"],["d4","소요 시간","약 4시간",1]]],["RECEIPT","터미널 편의점 영수증","남해 터미널 · 점심",[["e1","결제 시각","12:20"],["e2","삼각김밥","1개"],["e3","피로회복제","1병"]]]],
-Q:[{q:"아버지가 서울에 온 진짜 이유는?",o:["거래처 볼일","서진의 얼굴을 보려고","서울 구경"],a:1,req:["d3","d4"],opt:["d1","d2"],h:"가는 편과 오는 편의 날짜, 걸리는 시간을 함께 보세요."},
+Q:[{q:"아버지가 서울에 온 진짜 이유는?",o:["거래처 볼일","서진의 얼굴을 보려고","서울 구경"],a:1,req:["d3","d4"],opt:["d1","d2","n3"],h:"가는 편과 오는 편의 날짜, 걸리는 시간을 함께 보세요."},
 {q:"아버지의 점심은 어땠을까요?",o:["식당에서 든든하게","삼각김밥 하나와 피로회복제로 대충","굶으셨다"],a:1,req:["e1","e2","e3"],opt:[],h:"영수증에 찍힌 품목을 모두 확인하세요."}],
-end:"아버지는 당일 왕복 8시간을 버스에서 보내고, 점심은 삼각김밥 하나와 피로회복제로 때우셨어요. 아들 얼굴을 10분 보려고요. ‘거래처 볼일’은 아들이 미안해하지 않도록 하신 말이었어요."}
+end:"아버지는 당일 왕복 8시간을 버스에서 보내고, 점심은 삼각김밥 하나와 피로회복제로 때우셨어요. 아들 얼굴을 10분 보려고요. ‘거래처 볼일’은 아들이 미안해하지 않도록 하신 말이었어요."},
+{id:"c5",name:"도서관의 체크카드",blurb:"시험 전날, 사라졌다 돌아온 체크카드와 편의점 영수증.",
+map:{n:[["n1","중앙도서관",24,36,"소라가 14:00부터 17:30까지 있었다는 곳"],["n2","후문 편의점",170,120,"도서관에서 걸어서 12분 · 영수증이 나온 곳"],["n3","기숙사",24,130,"지민과 소라의 방 · 카드가 있던 서랍"]],l:[[24,36,170,120,"도보 12분",70,66],[24,130,24,36,"5분",30,88]]},
+dr:"알리바이는 있는 사람을 지켜 주고, 없는 사람을 가리킨다.",
+intro:[["","2012.12.18 (화) 21:40"],["지민","기말시험 전날이에요. 제 체크카드가 서랍에서 사라졌다가 돌아왔는데, 오늘 오후 편의점에서 쓰인 기록이 있어요."],["지민","방에 드나든 사람은 룸메이트 소라와 남자친구 승호뿐이에요. 소라는 오후 내내 도서관에 있었다고 했고, 승호 번호 끝은 3012예요."]],
+docs:[["TICKET","열람실 출입 확인증","중앙도서관 · 소라",[["l1","입실","14:00"],["l2","퇴실","17:30"],["l3","중간 외출 기록","없음"]]],["RECEIPT","편의점 영수증","후문 편의점",[["v1","일시","16:10"],["v2","카드","지민 체크카드 ****-0833"],["v3","적립번호","010-****-3012",1]]]],
+Q:[{q:"소라가 16:10에 이 편의점에 직접 있었을 수 있나요?",o:["있을 수 있다","불가능하다","알 수 없다"],a:1,req:["l1","l2","l3","v1","n2"],opt:[],h:"소라가 도서관을 떠난 기록이 있는지, 편의점까지 얼마나 걸리는지 보세요."},
+{q:"소라의 도서관 알리바이를 가장 강하게 만드는 단서는?",o:["중간 외출 기록이 없다","체크카드 번호","영수증 품목"],a:0,req:["l3"],opt:["l1","l2"],h:"자리를 비웠는지 알려 주는 줄을 찾아보세요."},
+{q:"체크카드를 쓰고 포인트를 적립한 사람은 누구일까요?",o:["소라","승호","알 수 없다"],a:1,req:["v3"],opt:["v1","v2"],h:"작은 글씨의 적립번호를 의뢰인이 알려 준 번호와 맞춰 보세요."}],
+end:"소라는 14:00부터 17:30까지 외출 기록 없이 도서관에 있었어요. 도서관에서 편의점까지는 걸어서 12분이라 16:10에 카드를 쓸 수 없었죠. 영수증에 포인트를 적립한 사람은 번호 끝이 3012인 승호예요."}
 ];
 var $=function(i){return document.getElementById(i)},K,found={},info={},sel=[],evs=[],AC=null,t0=0,done={},ST={};
 try{done=JSON.parse(localStorage.getItem("rc7d")||"{}");ST=JSON.parse(localStorage.getItem("rc7s")||"{}")}catch(e){}
@@ -150,13 +169,15 @@ function logView(){
   h='<h2>INVESTIGATION LOG</h2><p class="guide">내 풀이 기록이에요. 시도 횟수와 오답 문항을 모아 보면 난이도를 분석할 수 있어요.</p>';
   rows.forEach(function(s){var r=ST[s.id];h+="<div><b>"+s.name+"</b><br><small>시도 "+r.att+"회 · "+(r.ms?Math.round(r.ms/1000)+"초":"풀이 중")+" · 문항별 오답 "+r.wr.join(" / ")+'</small><span class="bar" style="width:'+Math.min(100,r.att*20)+'%"></span></div>'});
   return h+'<button class="tb" id="csv">CSV 복사</button> <span class="empty" id="csvm"></span>'}
-function home(){
-  $("game").hidden=true;$("intro").hidden=true;$("home").hidden=false;$("hb").hidden=true;$("tag").textContent="CASES · 2010년대 초반";
-  var h="<h1>사건 목록</h1>";
-  S.forEach(function(s,i){h+='<div class="sc"><span class="fl">'+s.fl+"</span><b style=\"display:inline\">"+s.name+"</b><p>"+s.blurb+"</p><small>"+(done[s.id]?"해결 완료":"미해결")+'</small><button class="btn" data-i="'+i+'">'+(done[s.id]?"다시 보기":"의뢰 받기")+"</button></div>"});
+function endH(){var a=0,ms=0,hw="",hm=-1;S.forEach(function(s){var r=ST[s.id];if(!r)return;a+=r.att;ms+=r.ms||0;var w=r.wr.reduce(function(x,y){return x+y},0);if(w>hm){hm=w;hw=s.name}});
+return'<h1>개업 첫 달 결산</h1><div class="box"><p>간판을 단 지 한 달. 당신은 영화 티켓, 치킨 영수증, 일식당 전표, 버스 승차권, 도서관 출입 확인증을 읽어 냈어요.</p><p>사람들은 말을 바꿨지만 종이는 바꾸지 못했죠. 오늘 아침 우편함에 낯선 봉투가 도착했어요. 보낸 사람은 적혀 있지 않습니다.</p><p><b>TO BE CONTINUED</b></p></div><h2>FIELD REPORT</h2><p>해결한 사건 '+S.length+'건 · 총 제출 '+a+'회 · 사건당 평균 '+Math.round(ms/S.length/1000)+'초<br>가장 많이 틀린 사건: '+hw+"</p>"}
+function home(f){
+  $("game").hidden=true;$("intro").hidden=true;$("home").hidden=false;$("hb").hidden=!f;$("tag").textContent=f?"THE END":"CASES · 2010년대 초반";
+  var n=Object.keys(done).length,h=f?endH():"<h1>사건 목록</h1><p class=\"guide\">해결 "+n+" / "+S.length+"</p>"+(n==S.length?'<button class="btn" id="fb">엔딩 보기</button>':"");
+  if(!f)S.forEach(function(s,i){h+='<div class="sc"><b>'+(i+1)+". "+s.name+"</b><p>"+s.blurb+"</p><small>"+(done[s.id]?"해결 완료":"미해결")+'</small><button class="btn" data-i="'+i+'">'+(done[s.id]?"다시 보기":"의뢰 받기")+"</button></div>"});
   $("home").innerHTML=h+logView();
   $("home").querySelectorAll("button[data-i]").forEach(function(b){b.onclick=function(){enter(+b.dataset.i)}});
-  var c=$("csv");if(c)c.onclick=function(){
+  var fb=$("fb");if(fb)fb.onclick=function(){home(1)};var c=$("csv");if(c)c.onclick=function(){
     var l=["case,attempts,seconds,cleared,wrong_q1,wrong_q2,wrong_q3"];
     S.forEach(function(s){var r=ST[s.id];if(r)l.push([s.id,r.att,Math.round((r.ms||0)/1000),done[s.id]?1:0,r.wr[0]||0,r.wr[1]||0,r.wr[2]||0].join(","))});
     var t=l.join("\n"),m=function(x){$("csvm").textContent=x};
@@ -165,7 +186,8 @@ function enter(i){
   K=S[i];found={};info={};sel=[];evs=[];t0=Date.now();
   if(!ST[K.id])ST[K.id]={att:0,ms:0,wr:K.Q.map(function(){return 0})};
   K.docs.forEach(function(d){d[3].forEach(function(r){info[r[0]]=[d[1],r[1],r[2]]})});
-  $("home").hidden=true;$("game").hidden=false;$("hb").hidden=false;$("tag").textContent=K.fl+" · "+K.name;$("title").textContent=K.name;
+  if(K.map)K.map.n.forEach(function(n){info[n[0]]=["지도",n[1],n[4]]});
+  $("home").hidden=true;$("game").hidden=false;$("hb").hidden=false;$("tag").textContent="CASE "+(S.indexOf(K)+1)+" / "+S.length;$("title").textContent=K.name;
   $("chat").innerHTML=K.intro.map(function(c){return c[0]?'<div class="cr">'+av(c[0])+'<div class="m"><b>'+c[0]+"</b>"+c[1]+"</div></div>":"<small>"+c[1]+"</small>"}).join("");
   $("pr").hidden=false;$("play").hidden=true;$("quiz").hidden=true;$("end").hidden=true;$("docs").classList.remove("print");$("docs").innerHTML="";$("qs").innerHTML="";$("sub").hidden=false;$("sub").disabled=true;$("go").hidden=false;
   K.docs.forEach(function(dc){
@@ -186,7 +208,13 @@ function enter(i){
     q.o.forEach(function(t,j){var b=document.createElement("button");b.className="opt";b.textContent=t;b.setAttribute("aria-pressed","false");
       b.onclick=function(){sel[i]=j;box.querySelectorAll(".opt").forEach(function(x,m){x.setAttribute("aria-pressed",m==j?"true":"false")});$("sub").disabled=K.Q.some(function(_,z){return sel[z]===undefined})};box.appendChild(b)});
     $("qs").appendChild(w)});
-  chips();window.scrollTo({top:0})}
+  map();chips();window.scrollTo({top:0})}
+function map(){
+  var m=K.map,b=$("mapbox"),h="";b.innerHTML="";if(!m)return;
+  m.l.forEach(function(l){h+='<line x1="'+l[0]+'" y1="'+l[1]+'" x2="'+l[2]+'" y2="'+l[3]+'" stroke="currentColor" stroke-dasharray="3 3"/><text x="'+l[5]+'" y="'+l[6]+'" font-size="10" fill="currentColor">'+l[4]+"</text>"});
+  m.n.forEach(function(n){h+='<g class="pin" data-id="'+n[0]+'" tabindex="0" role="button" aria-label="'+n[1]+'"><circle cx="'+n[2]+'" cy="'+n[3]+'" r="8" fill="'+(found[n[0]]?"currentColor":"var(--card)")+'" stroke="currentColor" stroke-width="1.5"/><text x="'+(n[2]+12)+'" y="'+(n[3]+4)+'" font-size="12" font-weight="700" fill="currentColor">'+n[1]+"</text></g>"});
+  b.innerHTML='<h2>MAP</h2><svg class="map" viewBox="0 0 300 170" role="group" aria-label="약도">'+h+'</svg><p class="guide" id="mn">핀을 누르면 설명이 나오고, 중요한 장소는 단서로 표시돼요. (가상의 약도)</p>';
+  b.querySelectorAll(".pin").forEach(function(g){var t=function(){var k=g.dataset.id;if(found[k]){delete found[k]}else{found[k]=1}map();$("mn").textContent=info[k][1]+": "+info[k][2];chips()};g.onclick=t;g.onkeydown=function(e){if(e.key=="Enter"||e.key==" "){e.preventDefault();t()}}})}
 function chips(){
   var ks=Object.keys(found);
   var g=$("go");g.disabled=ks.length<2;g.textContent=ks.length<2?"추리 시작 (표시 "+ks.length+"/2)":"추리 시작";
@@ -208,9 +236,9 @@ $("sub").onclick=function(){
     else if(miss.length){m=miss.some(function(x){return !found[x]})?"결론은 맞아요. 아직 표시하지 않은 줄에 근거가 있어요. ‘자세히 보기’도 눌러 보세요.":"결론은 맞아요. 근거가 더 필요해요."}
     else{ok++;f.textContent="정답.";return}
     r.wr[i]++;f.textContent=m});
-  if(ok==K.Q.length){done[K.id]=1;r.ms=Date.now()-t0;$("story").textContent=K.end;this.hidden=true;$("end").hidden=false;$("end").scrollIntoView({behavior:"smooth",block:"start"})}
+  if(ok==K.Q.length){done[K.id]=1;r.ms=Date.now()-t0;$("story").textContent=K.end+"\n\n탐정 일지 · "+K.dr;this.hidden=true;$("end").hidden=false;$("end").scrollIntoView({behavior:"smooth",block:"start"})}
   save()};
-$("next").onclick=home;$("hb").onclick=home;$("open").onclick=home;
+$("next").onclick=function(){home()};$("hb").onclick=function(){home()};$("open").onclick=function(){home()};
 $("fs").onclick=function(){var b=document.documentElement.classList.toggle("big");this.textContent=b?"글자 작게":"글자 크게"};
 $("tag").textContent="DETECTIVE OFFICE";
 </script>
